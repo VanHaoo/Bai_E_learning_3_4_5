@@ -1,66 +1,77 @@
 /* =========================================================
-   Bài 3: Đăng ký thông tin cư trú
-   API: https://provinces.open-api.vn/api/v2/p/ (sau sáp nhập 07/2025)
-   Cấu trúc v2: Tỉnh -> Xã (2 cấp, không còn Huyện như v1)
+   Cư trú số: Form cư trú + API tỉnh/xã
    ========================================================= */
+
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
 
 async function taiDanhSachTinh() {
   const select = document.getElementById("residence-province");
-  select.innerHTML = `<option value="">-- Đang tải danh sách tỉnh/thành --</option>`;
+  select.innerHTML = `<option value="">Đang tải dữ liệu...</option>`;
 
   try {
-    const res = await fetch("https://provinces.open-api.vn/api/v2/p/");
-    if (!res.ok) throw new Error("Không thể tải danh sách tỉnh/thành");
+    const response = await fetch("https://provinces.open-api.vn/api/v2/p/");
+    if (!response.ok) throw new Error("Không thể tải tỉnh/thành phố");
 
-    const provinces = await res.json();
+    const provinces = await response.json();
 
     select.innerHTML =
-      `<option value="">-- Chọn tỉnh / thành phố --</option>` +
+      `<option value="">Chọn tỉnh / thành phố</option>` +
       provinces
-        .map((p) => `<option value="${p.code}">${p.name}</option>`)
+        .map((province) => `<option value="${escapeHTML(province.code)}">${escapeHTML(province.name)}</option>`)
         .join("");
-  } catch (err) {
-    select.innerHTML = `<option value="">Lỗi tải dữ liệu tỉnh/thành</option>`;
-    console.error(err);
+  } catch (error) {
+    select.innerHTML = `<option value="">Lỗi tải dữ liệu</option>`;
+    console.error(error);
   }
 }
 
-// Lấy mảng xã từ object tỉnh, bất kể API trả về field "wards" hay "districts"
 function layMangXa(provinceData) {
   if (Array.isArray(provinceData.wards)) return provinceData.wards;
   if (Array.isArray(provinceData.districts)) return provinceData.districts;
+
   return [];
 }
 
 async function taiDanhSachXaTheoTinh(provinceCode) {
   const wardSelect = document.getElementById("residence-ward");
+
   wardSelect.disabled = true;
-  wardSelect.innerHTML = `<option value="">-- Đang tải danh sách xã --</option>`;
+  wardSelect.innerHTML = `<option value="">Đang tải xã/phường...</option>`;
 
   if (!provinceCode) {
-    wardSelect.innerHTML = `<option value="">-- Chọn tỉnh trước --</option>`;
+    wardSelect.innerHTML = `<option value="">Chọn tỉnh trước</option>`;
     return;
   }
 
   try {
-    const res = await fetch(`https://provinces.open-api.vn/api/v2/p/${provinceCode}?depth=2`);
-    if (!res.ok) throw new Error("Không thể tải danh sách xã");
+    const response = await fetch(`https://provinces.open-api.vn/api/v2/p/${provinceCode}?depth=2`);
+    if (!response.ok) throw new Error("Không thể tải xã/phường");
 
-    const provinceData = await res.json();
+    const provinceData = await response.json();
     const wards = layMangXa(provinceData);
 
     if (wards.length === 0) {
-      wardSelect.innerHTML = `<option value="">Không có dữ liệu xã cho tỉnh này</option>`;
+      wardSelect.innerHTML = `<option value="">Không có dữ liệu xã/phường</option>`;
       return;
     }
 
     wardSelect.innerHTML =
-      `<option value="">-- Chọn xã / phường --</option>` +
-      wards.map((w) => `<option value="${w.code}">${w.name}</option>`).join("");
+      `<option value="">Chọn xã / phường</option>` +
+      wards
+        .map((ward) => `<option value="${escapeHTML(ward.code)}">${escapeHTML(ward.name)}</option>`)
+        .join("");
+
     wardSelect.disabled = false;
-  } catch (err) {
-    wardSelect.innerHTML = `<option value="">Lỗi tải dữ liệu xã</option>`;
-    console.error(err);
+  } catch (error) {
+    wardSelect.innerHTML = `<option value="">Lỗi tải dữ liệu</option>`;
+    console.error(error);
   }
 }
 
@@ -73,27 +84,38 @@ function khoiTaoBai3() {
   taiDanhSachTinh();
 
   provinceSelect.addEventListener("change", function () {
+    summaryBox.classList.remove("show");
     taiDanhSachXaTheoTinh(this.value);
   });
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
 
     const hoTen = document.getElementById("residence-name").value.trim();
     const cccd = document.getElementById("residence-id").value.trim();
-    const provinceName = provinceSelect.options[provinceSelect.selectedIndex]?.text;
-    const wardName = wardSelect.options[wardSelect.selectedIndex]?.text;
     const diaChiChiTiet = document.getElementById("residence-detail").value.trim();
+    const provinceName = provinceSelect.options[provinceSelect.selectedIndex]?.text || "";
+    const wardName = wardSelect.options[wardSelect.selectedIndex]?.text || "";
 
     if (!hoTen || !cccd || !provinceSelect.value || !wardSelect.value) {
-      alert("Vui lòng nhập đầy đủ Họ tên, CCCD và chọn Tỉnh/Thành phố + Xã/Phường.");
+      alert("Vui lòng nhập đầy đủ thông tin cá nhân và địa chỉ cư trú.");
       return;
     }
 
+    if (!/^\d{9}$|^\d{12}$/.test(cccd)) {
+      alert("CCCD/CMND nên gồm 9 hoặc 12 chữ số.");
+      return;
+    }
+
+    const diaChiDayDu = `${diaChiChiTiet ? diaChiChiTiet + ", " : ""}${wardName}, ${provinceName}`;
+
     summaryBox.innerHTML = `
-      Đã ghi nhận đăng ký cư trú cho <strong>${hoTen}</strong> (CCCD: ${cccd})<br/>
-      Nơi cư trú: <strong>${diaChiChiTiet ? diaChiChiTiet + ", " : ""}${wardName}, ${provinceName}</strong>
+      <strong>Đã ghi nhận thông tin cư trú</strong><br />
+      Công dân: ${escapeHTML(hoTen)}<br />
+      CCCD/CMND: ${escapeHTML(cccd)}<br />
+      Địa chỉ: ${escapeHTML(diaChiDayDu)}
     `;
+
     summaryBox.classList.add("show");
   });
 }

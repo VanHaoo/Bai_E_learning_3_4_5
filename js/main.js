@@ -1,52 +1,79 @@
 /* =========================================================
-   Điều khiển chuyển Tab
+   Điều khiển giao diện: Tab + Dark/Light mode
    ========================================================= */
 
-const TAB_THEMES = {
-  zodiac: { theme: "--theme-zodiac", soft: "--theme-zodiac-soft" },
-  users: { theme: "--theme-users", soft: "--theme-users-soft" },
-  residence: { theme: "--theme-residence", soft: "--theme-residence-soft" },
-  weather: { theme: "--theme-weather", soft: "--theme-weather-soft" },
-};
+const TAB_KEYS = ["zodiac", "users", "residence", "weather"];
+const THEME_STORAGE_KEY = "lifehub_theme";
 
-function doiThemeMau(tabKey) {
-  const conf = TAB_THEMES[tabKey];
-  if (!conf) return;
-  const root = document.documentElement;
-  const themeValue = getComputedStyle(root).getPropertyValue(conf.theme).trim();
-  const softValue = getComputedStyle(root).getPropertyValue(conf.soft).trim();
-  root.style.setProperty("--theme", themeValue);
-  root.style.setProperty("--theme-soft", softValue);
+function moTab(tabKey, updateHash = true) {
+  if (!TAB_KEYS.includes(tabKey)) tabKey = "zodiac";
+
+  document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+  document.querySelectorAll(".menu-item").forEach((button) => button.classList.remove("active"));
+
+  document.getElementById(`panel-${tabKey}`)?.classList.add("active");
+  document.querySelector(`.menu-item[data-tab="${tabKey}"]`)?.classList.add("active");
+
+  if (updateHash) {
+    history.replaceState(null, "", `#${tabKey}`);
+  }
+
+  if (tabKey === "users") {
+    const grid = document.getElementById("user-grid");
+
+    if (grid && !grid.dataset.loaded) {
+      grid.dataset.loaded = "1";
+      taiDanhSachNguoiDung();
+    }
+  }
 }
 
 function khoiTaoTabs() {
-  const tabButtons = document.querySelectorAll(".tab-btn");
-  const panels = document.querySelectorAll(".panel");
+  document.querySelectorAll(".menu-item").forEach((button) => {
+    button.addEventListener("click", () => moTab(button.dataset.tab));
+  });
 
-  tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
+  const tabTuHash = location.hash.replace("#", "");
+  moTab(tabTuHash || "zodiac", false);
+}
 
-      tabButtons.forEach((b) => b.classList.remove("active"));
-      panels.forEach((p) => p.classList.remove("active"));
+function capNhatNutTheme(theme) {
+  const icon = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
 
-      btn.classList.add("active");
-      document.getElementById(`panel-${target}`).classList.add("active");
-      doiThemeMau(target);
+  if (theme === "dark") {
+    icon.textContent = "☾";
+    label.textContent = "Tối";
+  } else {
+    icon.textContent = "☀";
+    label.textContent = "Sáng";
+  }
+}
 
-      // Tự tải danh sách user khi mở tab lần đầu
-      if (target === "users" && !document.getElementById("user-grid").dataset.loaded) {
-        document.getElementById("user-grid").dataset.loaded = "1";
-        taiDanhSachNguoiDung();
-      }
-    });
+function datTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  capNhatNutTheme(theme);
+}
+
+function khoiTaoTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const defaultTheme = savedTheme || (systemDark ? "dark" : "light");
+
+  datTheme(defaultTheme);
+
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    datTheme(currentTheme === "dark" ? "light" : "dark");
   });
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  khoiTaoTabs();
+  khoiTaoTheme();
   khoiTaoBai1();
   khoiTaoBai2();
   khoiTaoBai3();
   khoiTaoBai4();
+  khoiTaoTabs();
 });

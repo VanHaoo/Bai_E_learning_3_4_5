@@ -1,19 +1,23 @@
 /* =========================================================
-   Bài 4: Mini Weather App (Async/Await + Fetch API)
-   API: OpenWeatherMap - người dùng tự điền API key
+   Thời tiết hôm nay: OpenWeatherMap API
    ========================================================= */
+
+const WEATHER_KEY_STORAGE = "lifehub_openweather_api_key";
 
 function khoiTaoBai4() {
   const form = document.getElementById("weather-form");
   const resultBox = document.getElementById("weather-result");
   const errorBox = document.getElementById("weather-error");
   const btn = document.getElementById("weather-btn");
+  const apiKeyInput = document.getElementById("weather-apikey");
 
-  form.addEventListener("submit", async function (e) {
-    e.preventDefault();
+  apiKeyInput.value = localStorage.getItem(WEATHER_KEY_STORAGE) || "";
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
     const city = document.getElementById("weather-city").value.trim();
-    const apiKey = document.getElementById("weather-apikey").value.trim();
+    const apiKey = apiKeyInput.value.trim();
 
     errorBox.classList.remove("show");
     resultBox.classList.remove("show");
@@ -22,10 +26,13 @@ function khoiTaoBai4() {
       hienThiLoi("Vui lòng nhập tên thành phố.");
       return;
     }
+
     if (!apiKey) {
-      hienThiLoi("Vui lòng nhập API Key của OpenWeatherMap (xem ô bên dưới).");
+      hienThiLoi("Vui lòng nhập API Key OpenWeatherMap.");
       return;
     }
+
+    localStorage.setItem(WEATHER_KEY_STORAGE, apiKey);
 
     btn.disabled = true;
     btn.textContent = "Đang tải...";
@@ -35,22 +42,21 @@ function khoiTaoBai4() {
         city
       )}&units=metric&lang=vi&appid=${apiKey}`;
 
-      const res = await fetch(url);
+      const response = await fetch(url);
 
-      if (!res.ok) {
-        if (res.status === 404) throw new Error("Không tìm thấy thành phố này. Vui lòng kiểm tra lại tên.");
-        if (res.status === 401) throw new Error("API Key không hợp lệ hoặc chưa được kích hoạt.");
-        throw new Error("Lỗi khi gọi API thời tiết (mã lỗi " + res.status + ").");
+      if (!response.ok) {
+        if (response.status === 404) throw new Error("Không tìm thấy thành phố này.");
+        if (response.status === 401) throw new Error("API Key không hợp lệ hoặc chưa được kích hoạt.");
+        throw new Error("Lỗi khi gọi API thời tiết, mã lỗi " + response.status + ".");
       }
 
-      const data = await res.json();
+      const data = await response.json();
       hienThiKetQua(data);
-    } catch (err) {
-      // Bắt cả lỗi mất mạng (TypeError: Failed to fetch) và lỗi đã throw ở trên
-      if (err instanceof TypeError) {
-        hienThiLoi("Mất kết nối mạng. Vui lòng kiểm tra Internet và thử lại.");
+    } catch (error) {
+      if (error instanceof TypeError) {
+        hienThiLoi("Không thể kết nối mạng. Vui lòng thử lại sau.");
       } else {
-        hienThiLoi(err.message);
+        hienThiLoi(error.message);
       }
     } finally {
       btn.disabled = false;
@@ -58,18 +64,22 @@ function khoiTaoBai4() {
     }
   });
 
-  function hienThiLoi(msg) {
-    errorBox.textContent = msg;
+  function hienThiLoi(message) {
+    errorBox.textContent = message;
     errorBox.classList.add("show");
   }
 
   function hienThiKetQua(data) {
-    document.getElementById("weather-city-name").textContent = `${data.name}, ${data.sys.country}`;
+    const country = data.sys?.country ? `, ${data.sys.country}` : "";
+    const description = data.weather?.[0]?.description || "Không có mô tả";
+
+    document.getElementById("weather-city-name").textContent = `${data.name}${country}`;
     document.getElementById("weather-temp-value").textContent = `${Math.round(data.main.temp)}°C`;
-    document.getElementById("weather-desc").textContent = data.weather[0]?.description || "";
+    document.getElementById("weather-desc").textContent = description;
     document.getElementById("weather-humidity").textContent = `${data.main.humidity}%`;
     document.getElementById("weather-wind").textContent = `${data.wind.speed} m/s`;
     document.getElementById("weather-feels").textContent = `${Math.round(data.main.feels_like)}°C`;
+
     resultBox.classList.add("show");
   }
 }
