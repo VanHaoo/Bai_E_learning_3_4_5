@@ -8,6 +8,9 @@
 </head>
 <body>
 
+  <div class="starfield" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="profile-card">
       <div class="profile-avatar">NVH</div>
@@ -81,24 +84,29 @@
           </div>
 
           <div class="zodiac-ring-wrap">
+            <div class="zodiac-ring-glow"></div>
             <svg class="zodiac-ring" width="220" height="220" viewBox="0 0 220 220">
-              <circle cx="110" cy="110" r="95" fill="none" stroke="#262B36" stroke-width="1.5"/>
-              <circle cx="110" cy="110" r="70" fill="none" stroke="#262B36" stroke-width="1" stroke-dasharray="2 4"/>
-              <g fill="#C9A84C" font-size="16" text-anchor="middle" font-family="serif">
-                <text x="110" y="22">♈</text>
-                <text x="163" y="40">♉</text>
-                <text x="195" y="80">♊</text>
-                <text x="198" y="118">♋</text>
-                <text x="195" y="156">♌</text>
-                <text x="163" y="190">♍</text>
-                <text x="110" y="206">♎</text>
-                <text x="57" y="190">♏</text>
-                <text x="25" y="156">♐</text>
-                <text x="22" y="118">♑</text>
-                <text x="25" y="80">♒</text>
-                <text x="57" y="40">♓</text>
+              <circle cx="110" cy="110" r="95" fill="none" stroke="#262838" stroke-width="1.5"/>
+              <circle cx="110" cy="110" r="70" fill="none" stroke="#262838" stroke-width="1" stroke-dasharray="2 4"/>
+              <g font-size="17" text-anchor="middle" font-family="'Segoe UI Symbol', 'DejaVu Sans', sans-serif">
+                <text class="zodiac-sign-glyph" data-sign="aries" x="110" y="22">♈</text>
+                <text class="zodiac-sign-glyph" data-sign="taurus" x="163" y="40">♉</text>
+                <text class="zodiac-sign-glyph" data-sign="gemini" x="195" y="80">♊</text>
+                <text class="zodiac-sign-glyph" data-sign="cancer" x="198" y="118">♋</text>
+                <text class="zodiac-sign-glyph" data-sign="leo" x="195" y="156">♌</text>
+                <text class="zodiac-sign-glyph" data-sign="virgo" x="163" y="190">♍</text>
+                <text class="zodiac-sign-glyph" data-sign="libra" x="110" y="206">♎</text>
+                <text class="zodiac-sign-glyph" data-sign="scorpio" x="57" y="190">♏</text>
+                <text class="zodiac-sign-glyph" data-sign="sagittarius" x="25" y="156">♐</text>
+                <text class="zodiac-sign-glyph" data-sign="capricorn" x="22" y="118">♑</text>
+                <text class="zodiac-sign-glyph" data-sign="aquarius" x="25" y="80">♒</text>
+                <text class="zodiac-sign-glyph" data-sign="pisces" x="57" y="40">♓</text>
               </g>
-              <circle cx="110" cy="110" r="3" fill="#8B92A3"/>
+              <g class="zodiac-pointer" id="zodiac-pointer">
+                <line x1="110" y1="110" x2="110" y2="28" stroke="#E89FD4" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+                <circle cx="110" cy="28" r="3.5" fill="#E89FD4"/>
+              </g>
+              <circle cx="110" cy="110" r="3" fill="#8B8AA3"/>
             </svg>
           </div>
         </div>
