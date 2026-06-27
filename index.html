@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>E-learning 03+04+05 — Nguyễn Văn Hào</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="profile-card">
+      <div class="profile-avatar">NVH</div>
+      <div class="profile-info">
+        <span class="eyebrow">Bài tập E-learning 03 · 04 · 05</span>
+        <h1>Nguyễn Văn Hào</h1>
+        <p>Sinh viên ngành Hệ thống thông tin quản lý (Management Information Systems)</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-nav" aria-label="Chuyển bài tập">
+    <button class="tab-btn active" data-tab="zodiac">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+      Bài 1 · Cung hoàng đạo
+    </button>
+    <button class="tab-btn" data-tab="users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 8a3 3 0 1 0 0-6M21 20c0-2.8-1.9-5.1-4.5-5.8"/></svg>
+      Bài 2 · User Gallery
+    </button>
+    <button class="tab-btn" data-tab="residence">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+      Bài 3 · Đăng ký cư trú
+    </button>
+    <button class="tab-btn" data-tab="weather">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17a4 4 0 1 1 1-7.9A5 5 0 0 1 18 11a3.5 3.5 0 0 1 0 7H7z"/></svg>
+      Bài 4 · Weather App
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ============ PANEL BÀI 1 ============ -->
+    <section class="panel active" id="panel-zodiac">
+      <h2 class="panel-title">Khám phá vận mệnh</h2>
+      <p class="panel-sub">Nhập ngày sinh để tra Thiên Can – Địa Chi và Cung hoàng đạo phương Tây.</p>
+
+      <div class="card">
+        <div class="zodiac-layout">
+          <div>
+            <form id="zodiac-form">
+              <div class="field-row">
+                <div class="field">
+                  <label for="zodiac-day">Ngày</label>
+                  <input type="number" id="zodiac-day" min="1" max="31" placeholder="VD: 17" required />
+                </div>
+                <div class="field">
+                  <label for="zodiac-month">Tháng</label>
+                  <input type="number" id="zodiac-month" min="1" max="12" placeholder="VD: 5" required />
+                </div>
+                <div class="field">
+                  <label for="zodiac-year">Năm</label>
+                  <input type="number" id="zodiac-year" min="1900" max="2100" placeholder="VD: 1989" required />
+                </div>
+              </div>
+              <button type="submit" class="btn" style="margin-top:16px;">Tra cứu</button>
+            </form>
+
+            <div class="result-box" id="zodiac-result">
+              <div class="result-card">
+                <div class="icon-illustration" id="result-canchi-icon" style="font-size:48px;"></div>
+                <div class="label">Thiên Can – Địa Chi</div>
+                <div class="value" id="result-canchi">—</div>
+              </div>
+              <div class="result-card">
+                <div class="icon-illustration" id="result-zodiac-icon" style="font-size:48px;"></div>
+                <div class="label">Cung hoàng đạo</div>
+                <div class="value" id="result-zodiac">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="zodiac-ring-wrap">
+            <svg class="zodiac-ring" width="220" height="220" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="95" fill="none" stroke="#262B36" stroke-width="1.5"/>
+              <circle cx="110" cy="110" r="70" fill="none" stroke="#262B36" stroke-width="1" stroke-dasharray="2 4"/>
+              <g fill="#C9A84C" font-size="16" text-anchor="middle" font-family="serif">
+                <text x="110" y="22">♈</text>
+                <text x="163" y="40">♉</text>
+                <text x="195" y="80">♊</text>
+                <text x="198" y="118">♋</text>
+                <text x="195" y="156">♌</text>
+                <text x="163" y="190">♍</text>
+                <text x="110" y="206">♎</text>
+                <text x="57" y="190">♏</text>
+                <text x="25" y="156">♐</text>
+                <text x="22" y="118">♑</text>
+                <text x="25" y="80">♒</text>
+                <text x="57" y="40">♓</text>
+              </g>
+              <circle cx="110" cy="110" r="3" fill="#8B92A3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL BÀI 2 ============ -->
+    <section class="panel" id="panel-users">
+      <h2 class="panel-title">Danh bạ người dùng ngẫu nhiên</h2>
+      <p class="panel-sub">Dữ liệu lấy ngẫu nhiên từ randomuser.me — minh hoạ xử lý mảng và render động.</p>
+
+      <div class="card">
+        <button class="btn blue" id="user-reload-btn">↻ Lấy danh sách mới</button>
+        <div class="user-grid" id="user-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL BÀI 3 ============ -->
+    <section class="panel" id="panel-residence">
+      <h2 class="panel-title">Đăng ký thông tin cư trú</h2>
+      <p class="panel-sub">Theo đơn vị hành chính mới sau sáp nhập — chọn Tỉnh trước, sau đó chọn Xã tương ứng (dữ liệu lấy từ provinces.open-api.vn).</p>
+
+      <div class="card">
+        <form id="residence-form" class="residence-form">
+          <div class="field">
+            <label for="residence-name">Họ và tên</label>
+            <input type="text" id="residence-name" placeholder="Nguyễn Văn A" required />
+          </div>
+          <div class="field">
+            <label for="residence-id">Số CCCD</label>
+            <input type="text" id="residence-id" placeholder="0xxxxxxxxxxx" required />
+          </div>
+          <div class="field">
+            <label for="residence-province">Tỉnh / Thành phố</label>
+            <select id="residence-province" required></select>
+          </div>
+          <div class="field">
+            <label for="residence-ward">Xã / Phường</label>
+            <select id="residence-ward" required disabled>
+              <option value="">-- Chọn tỉnh trước --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="residence-detail">Địa chỉ chi tiết (số nhà, đường)</label>
+            <input type="text" id="residence-detail" placeholder="VD: 123 Lê Lợi" />
+          </div>
+          <button type="submit" class="btn" style="align-self:flex-start;">Đăng ký</button>
+        </form>
+
+        <div class="summary-box" id="residence-summary"></div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL BÀI 4 ============ -->
+    <section class="panel" id="panel-weather">
+      <h2 class="panel-title">Mini Weather App</h2>
+      <p class="panel-sub">Nhập tên thành phố để xem nhiệt độ và độ ẩm hiện tại (OpenWeatherMap API).</p>
+
+      <div class="card">
+        <form id="weather-form">
+          <div class="weather-search">
+            <input type="text" id="weather-city" placeholder="VD: Ho Chi Minh, Tokyo, Hanoi..." required />
+            <button type="submit" class="btn blue" id="weather-btn">Xem thời tiết</button>
+          </div>
+
+          <div class="api-key-box">
+            <label for="weather-apikey">API Key OpenWeatherMap</label>
+            <input type="text" id="weather-apikey" placeholder="Dán API key của bạn vào đây" />
+            <p class="hint">Lấy key miễn phí tại <a href="https://openweathermap.org/api" target="_blank" rel="noopener">openweathermap.org/api</a>. Key cần khoảng 10–15 phút sau khi tạo để hoạt động.</p>
+          </div>
+        </form>
+
+        <div class="error-msg" id="weather-error"></div>
+
+        <div class="weather-result" id="weather-result">
+          <div class="weather-city" id="weather-city-name">—</div>
+          <div class="weather-temp" id="weather-temp-value">—</div>
+          <div id="weather-desc" style="color:var(--text-muted); text-transform:capitalize;">—</div>
+          <div class="weather-meta">
+            <div><b id="weather-feels">—</b>Cảm giác như</div>
+            <div><b id="weather-humidity">—</b>Độ ẩm</div>
+            <div><b id="weather-wind">—</b>Gió</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/bai1-zodiac.js"></script>
+  <script src="js/bai2-users.js"></script>
+  <script src="js/bai3-residence.js"></script>
+  <script src="js/bai4-weather.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
